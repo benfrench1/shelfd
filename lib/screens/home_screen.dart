@@ -67,6 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final sorted = List<BookReview>.from(all)
       ..sort((a, b) => b.dateAdded.compareTo(a.dateAdded));
 
+    if (!mounted) return;
     setState(() {
       _recentReviews = sorted.take(5).toList();
     });

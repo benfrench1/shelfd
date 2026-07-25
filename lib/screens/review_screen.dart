@@ -376,7 +376,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
               final nowFavourite = !isFavourite;
               setState(() => isFavourite = nowFavourite);
               _showSnack(
-                nowFavourite ? 'Starred' : 'Unstarred',
+                nowFavourite ? 'Starred as a Favourite Read' : 'Unstarred',
                 icon: nowFavourite ? Icons.star : Icons.star_border,
               );
             },

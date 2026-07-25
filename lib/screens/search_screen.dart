@@ -51,7 +51,10 @@ class _SearchScreenState
     _focusNode = FocusNode();
     loadReviews();
     _avatarSub = _authService.avatarAssetStream.listen((asset) {
-      if (mounted) setState(() => _avatarAsset = asset);
+      if (!mounted) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _avatarAsset = asset);
+      });
     });
     if (widget.autoFocus) {
       WidgetsBinding.instance.addPostFrameCallback((_) {

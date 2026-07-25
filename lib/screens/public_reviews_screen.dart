@@ -51,7 +51,10 @@ class _PublicReviewsScreenState extends State<PublicReviewsScreen> {
   void initState() {
     super.initState();
     _avatarSub = _authService.avatarAssetStream.listen((asset) {
-      if (mounted) setState(() => _avatarAsset = asset);
+      if (!mounted) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _avatarAsset = asset);
+      });
     });
     _loadData();
     _fetchOpenLibraryRating();
