@@ -8,4 +8,4 @@ The HardCover integration as designed is not feasible with a personal API token.
 
 
 > [!NOTE]
-> Doe to these reasons above it was not possible to proceed with this as an option
+> Due to these reasons above it was not possible to proceed with this as an option
