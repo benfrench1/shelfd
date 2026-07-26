@@ -362,14 +362,40 @@ class _ReviewScreenState extends State<ReviewScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
-                child: Semantics(
-                  header: true,
-                  child: const Text(
-                    'Comment',
-                    style: TextStyle(
-                        fontWeight: FontWeight.bold, fontSize: 16),
-                  ),
+                padding: const EdgeInsets.fromLTRB(20, 4, 12, 12),
+                child: Row(
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: const Text(
+                        'Comment',
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 16),
+                      ),
+                    ),
+                    const Spacer(),
+                    Semantics(
+                      button: true,
+                      label: 'Save and close comment editor',
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(ctx).pop(),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: c.primaryAccent,
+                          side: BorderSide(
+                              color: c.primaryAccent
+                                  .withValues(alpha: 0.6)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10)),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
+                          textStyle: const TextStyle(fontSize: 12),
+                        ),
+                        child: const ExcludeSemantics(
+                          child: Text('Save / Close'),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const Divider(height: 1),
@@ -732,60 +758,68 @@ class _ReviewScreenState extends State<ReviewScreen> {
                     ),
 
                     // Expand / collapse row + optional Full button
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Semantics(
-                          button: true,
-                          label: _commentExpanded
-                              ? 'Collapse comment box'
-                              : 'Expand comment box',
-                          child: GestureDetector(
-                            onTap: () => setState(
-                                () => _commentExpanded = !_commentExpanded),
-                            behavior: HitTestBehavior.opaque,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                  vertical: 4, horizontal: 8),
-                              child: ExcludeSemantics(
-                                child: AnimatedRotation(
-                                  turns: _commentExpanded ? 0.5 : 0.0,
-                                  duration:
-                                      const Duration(milliseconds: 250),
-                                  child: Icon(
-                                    Icons.expand_more,
-                                    size: 22,
-                                    color: c.textSecondary,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                        if (_commentExpanded)
+                    SizedBox(
+                      width: double.infinity,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          // Chevron — always at exact centre
                           Semantics(
                             button: true,
-                            label: 'Open full screen comment editor',
+                            label: _commentExpanded
+                                ? 'Collapse comment box'
+                                : 'Expand comment box',
                             child: GestureDetector(
-                              onTap: _showFullCommentEditor,
+                              onTap: () => setState(
+                                  () => _commentExpanded = !_commentExpanded),
                               behavior: HitTestBehavior.opaque,
                               child: Padding(
                                 padding: const EdgeInsets.symmetric(
-                                    vertical: 4, horizontal: 4),
+                                    vertical: 4, horizontal: 8),
                                 child: ExcludeSemantics(
-                                  child: Text(
-                                    'Full',
-                                    style: TextStyle(
-                                      color: c.primaryAccent,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 13,
+                                  child: AnimatedRotation(
+                                    turns: _commentExpanded ? 0.5 : 0.0,
+                                    duration:
+                                        const Duration(milliseconds: 250),
+                                    child: Icon(
+                                      Icons.expand_more,
+                                      size: 22,
+                                      color: c.textSecondary,
                                     ),
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                      ],
+                          // Full button — right-aligned, never affects chevron position
+                          if (_commentExpanded)
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: Semantics(
+                                button: true,
+                                label: 'Open full screen comment editor',
+                                child: GestureDetector(
+                                  onTap: _showFullCommentEditor,
+                                  behavior: HitTestBehavior.opaque,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(
+                                        right: 16, top: 4, bottom: 4),
+                                    child: ExcludeSemantics(
+                                      child: Text(
+                                        'Full',
+                                        style: TextStyle(
+                                          color: c.primaryAccent,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
