@@ -33,6 +33,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
   bool isFavourite = false;
   bool _isWishlisted = false;
   bool _isSaving = false;
+  bool _commentExpanded = false;
 
   bool _globalRatingLoading = true;
   double? _globalRating;
@@ -331,6 +332,105 @@ class _ReviewScreenState extends State<ReviewScreen> {
   String? getCoverUrl(int? id) {
     if (id == null) return null;
     return "https://covers.openlibrary.org/b/id/$id-M.jpg";
+  }
+
+  void _showFullCommentEditor() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => DraggableScrollableSheet(
+        initialChildSize: 0.85,
+        minChildSize: 0.5,
+        maxChildSize: 0.95,
+        expand: false,
+        builder: (ctx2, _) {
+          final c = ShelfdThemeScope.colorsOf(ctx2);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  margin: const EdgeInsets.only(top: 12, bottom: 8),
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade400,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 4, 12, 12),
+                child: Row(
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: const Text(
+                        'Comment',
+                        style: TextStyle(
+                            fontWeight: FontWeight.bold, fontSize: 16),
+                      ),
+                    ),
+                    const Spacer(),
+                    Semantics(
+                      button: true,
+                      label: 'Save and close comment editor',
+                      child: OutlinedButton(
+                        onPressed: () => Navigator.of(ctx).pop(),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: c.primaryAccent,
+                          side: BorderSide(
+                              color: c.primaryAccent
+                                  .withValues(alpha: 0.6)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10)),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
+                          textStyle: const TextStyle(fontSize: 12),
+                        ),
+                        child: const ExcludeSemantics(
+                          child: Text('Save / Close'),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Divider(height: 1),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    left: 16,
+                    right: 16,
+                    top: 12,
+                    bottom:
+                        MediaQuery.viewInsetsOf(ctx2).bottom + 16,
+                  ),
+                  child: TextField(
+                    controller: commentController,
+                    maxLines: null,
+                    expands: true,
+                    autofocus: true,
+                    textAlignVertical: TextAlignVertical.top,
+                    textCapitalization: TextCapitalization.sentences,
+                    spellCheckConfiguration:
+                        const SpellCheckConfiguration(),
+                    decoration: InputDecoration(
+                      border: InputBorder.none,
+                      hintText: 'Write your review…',
+                      hintStyle:
+                          TextStyle(color: c.textSubtle),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
   }
 
   @override
@@ -633,16 +733,92 @@ class _ReviewScreenState extends State<ReviewScreen> {
 
                     const SizedBox(height: 16),
 
-                    TextField(
-                      controller: commentController,
-                      maxLines: 3,
-                      textCapitalization: TextCapitalization.sentences,
-                      spellCheckConfiguration: const SpellCheckConfiguration(),
-                      decoration: InputDecoration(
-                        labelText: "Comment",
-                        border: const OutlineInputBorder(),
-                        filled: true,
-                        fillColor: c.scaffoldBg,
+                    // Comment field — collapsible
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 250),
+                      curve: Curves.easeInOut,
+                      height: _commentExpanded
+                          ? MediaQuery.of(context).size.height * 0.45
+                          : 120.0, // ∼3 lines
+                      child: TextField(
+                        controller: commentController,
+                        maxLines: null,
+                        minLines: null,
+                        expands: true, // fills the AnimatedContainer height
+                        textCapitalization: TextCapitalization.sentences,
+                        spellCheckConfiguration: const SpellCheckConfiguration(),
+                        textAlignVertical: TextAlignVertical.top,
+                        decoration: InputDecoration(
+                          labelText: 'Comment',
+                          border: const OutlineInputBorder(),
+                          filled: true,
+                          fillColor: c.scaffoldBg,
+                        ),
+                      ),
+                    ),
+
+                    // Expand / collapse row + optional Full button
+                    SizedBox(
+                      width: double.infinity,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          // Chevron — always at exact centre
+                          Semantics(
+                            button: true,
+                            label: _commentExpanded
+                                ? 'Collapse comment box'
+                                : 'Expand comment box',
+                            child: GestureDetector(
+                              onTap: () => setState(
+                                  () => _commentExpanded = !_commentExpanded),
+                              behavior: HitTestBehavior.opaque,
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 4, horizontal: 8),
+                                child: ExcludeSemantics(
+                                  child: AnimatedRotation(
+                                    turns: _commentExpanded ? 0.5 : 0.0,
+                                    duration:
+                                        const Duration(milliseconds: 250),
+                                    child: Icon(
+                                      Icons.expand_more,
+                                      size: 22,
+                                      color: c.textSecondary,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          // Full button — right-aligned, never affects chevron position
+                          if (_commentExpanded)
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: Semantics(
+                                button: true,
+                                label: 'Open full screen comment editor',
+                                child: GestureDetector(
+                                  onTap: _showFullCommentEditor,
+                                  behavior: HitTestBehavior.opaque,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(
+                                        right: 16, top: 4, bottom: 4),
+                                    child: ExcludeSemantics(
+                                      child: Text(
+                                        'Full',
+                                        style: TextStyle(
+                                          color: c.primaryAccent,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 13,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ],
